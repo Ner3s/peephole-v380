@@ -8,7 +8,8 @@ Lightweight multi-camera V380 streaming app using Node.js + Express.
 - Dashboard at `/` with all cameras.
 - Camera page by id at `/cameras/:id/stream`.
 - Alias camera page by id at `/:id/stream`.
-- FLV stream endpoint by camera id at `/cameras/:id/video.flv`.
+- Browser FLV endpoint by camera id at `/cameras/:id/stream.flv`.
+- VLC/external FLV endpoint by camera id at `/cameras/:id/video.flv`.
 - On-demand camera connection with idle auto-disconnect.
 - Frontend separated in `frontend/` and served by backend.
 - Docker-ready.
@@ -45,6 +46,12 @@ npm run dev
 Open:
 
 - `http://localhost:4000/`
+
+Browser pages (`/` and `/cameras/:id/stream`) use:
+
+```text
+http://<HOST>:<PORT>/cameras/<CAMERA_ID>/stream.flv
+```
 
 ## Use stream in VLC
 

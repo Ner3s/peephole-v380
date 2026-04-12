@@ -27,10 +27,16 @@ Build a lightweight Node.js application (Express) based on the ideas from `v380-
 ### 4. Stream endpoint by id
 
 - Route: `/cameras/:id/video.flv`
-- Must provide live stream for the selected camera.
+- Must provide live stream for the selected camera for VLC/external clients.
 - Route should initialize camera connection on demand if not connected.
 
-### 5. Configuration file for all cameras
+### 5. Browser optimized stream endpoint
+
+- Route: `/cameras/:id/stream.flv`
+- Must provide live stream optimized for browser playback (video only).
+- Frontend pages (`/` and `/cameras/:id/stream`) must use this endpoint for embedded playback.
+
+### 6. Configuration file for all cameras
 
 - File path: `config/cameras.json`
 - Must support a list of cameras in one file.
@@ -43,19 +49,19 @@ Build a lightweight Node.js application (Express) based on the ideas from `v380-
   - `password` (string, required)
   - `enabled` (boolean, optional, default `true`)
 
-### 6. On-demand connection strategy
+### 7. On-demand connection strategy
 
 - Camera stream session should start only when first viewer requests stream.
 - Session should be reused while viewers exist.
 - Session should be closed after inactivity timeout.
 
-### 7. Lightweight architecture
+### 8. Lightweight architecture
 
 - Backend: Express + TypeScript.
 - Frontend: static files separated from backend source (`frontend/`), served by Express.
 - No heavy frontend framework required.
 
-### 8. Containerizable delivery
+### 9. Containerizable delivery
 
 - Include Dockerfile and `.dockerignore`.
 - Build and run app in container with environment-driven HTTP port and config path.
@@ -71,7 +77,8 @@ Build a lightweight Node.js application (Express) based on the ideas from `v380-
 - `GET /` -> dashboard HTML
 - `GET /cameras` -> JSON list with runtime state
 - `GET /cameras/:id/stream` -> camera page HTML
-- `GET /cameras/:id/video.flv` -> camera FLV video+audio stream
+- `GET /cameras/:id/video.flv` -> camera FLV video+audio stream for VLC/external clients
+- `GET /cameras/:id/stream.flv` -> camera FLV video-only stream for browser frontend playback
 - `GET /health` -> health check JSON
 
 ## Runtime Configuration
@@ -89,3 +96,4 @@ Environment variables:
 3. Invalid camera id returns HTTP 404 and does not crash app.
 4. App builds with TypeScript and starts with Node.
 5. App can run in Docker and serve routes correctly.
+6. Browser playback in `/` and `/cameras/<id>/stream` remains live (non-static) using `/cameras/<id>/stream.flv`.

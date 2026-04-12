@@ -154,6 +154,63 @@ export function createServer(manager: CameraManager, options: ServerOptions) {
       .pipe(res, { end: true });
   });
 
+  app.get("/cameras/:id/stream.flv", async (req: Request, res: Response) => {
+    const session = manager.getSession(req.params.id);
+    if (!session) {
+      res.status(404).send("Camera not found");
+      return;
+    }
+
+    try {
+      await session.ensureStreaming();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Unable to connect camera";
+      res.status(502).send(message);
+      return;
+    }
+
+    const videoClient = session.createVideoClient();
+    const fps = Math.max(session.getFps() || 20, 1);
+
+    res.contentType("flv");
+    res.setHeader("Cache-Control", "no-store, no-cache");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+
+    const command = ffmpeg()
+      .input(videoClient.stream)
+      .withInputOption([
+        "-vcodec h264",
+        "-probesize 32",
+        "-formatprobesize 0",
+        "-avioflags direct",
+        "-flags low_delay",
+      ])
+      .withInputFPS(fps)
+      .format("flv")
+      .videoCodec("copy")
+      .noAudio()
+      .fps(fps);
+
+    const cleanup = () => {
+      videoClient.release();
+      command.kill("SIGKILL");
+    };
+
+    res.on("close", cleanup);
+    res.on("error", cleanup);
+
+    command
+      .on("end", () => {
+        videoClient.release();
+      })
+      .on("error", () => {
+        videoClient.release();
+      })
+      .pipe(res, { end: true });
+  });
+
   app.get("/", (_req, res) => {
     res.sendFile(path.join(options.frontendDir, "dashboard.html"));
   });

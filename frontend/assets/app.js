@@ -9,7 +9,12 @@ async function fetchCameras() {
 }
 
 function buildAbsoluteStreamUrl(cameraId, kind = "video") {
-  const path = kind === "audio" ? "audio.flv" : "video.flv";
+  let path = "video.flv";
+  if (kind === "audio") {
+    path = "audio.flv";
+  } else if (kind === "browser") {
+    path = "stream.flv";
+  }
   return `${window.location.origin}/cameras/${encodeURIComponent(cameraId)}/${path}`;
 }
 
@@ -40,11 +45,24 @@ function createPlayer(videoEl, streamUrl) {
     return null;
   }
 
-  const player = window.flvjs.createPlayer({
-    type: "flv",
-    isLive: true,
-    url: streamUrl,
-  });
+  let destroyed = false;
+  let recoveryAttempted = false;
+
+  const player = window.flvjs.createPlayer(
+    {
+      type: "flv",
+      isLive: true,
+      url: streamUrl,
+    },
+    {
+      enableWorker: false,
+      enableStashBuffer: false,
+      stashInitialSize: 128 * 1024,
+      autoCleanupSourceBuffer: true,
+      maxBufferDuration: 3,
+      maxBufferSize: 3 * 1024 * 1024,
+    },
+  );
 
   player.attachMediaElement(videoEl);
   player.load();
@@ -52,12 +70,43 @@ function createPlayer(videoEl, streamUrl) {
     // Browsers may block autoplay on first load.
   });
 
+  player.on(window.flvjs.Events.ERROR, () => {
+    if (destroyed || recoveryAttempted) {
+      return;
+    }
+
+    recoveryAttempted = true;
+    setTimeout(() => {
+      if (destroyed) {
+        return;
+      }
+
+      try {
+        player.unload();
+        player.load();
+        player.play().catch(() => {
+          // Browsers may block autoplay during recovery.
+        });
+      } catch (_err) {
+        // Let normal lifecycle cleanup handle it.
+      }
+    }, 400);
+  });
+
+  player.__markDestroyed = () => {
+    destroyed = true;
+  };
+
   return player;
 }
 
 function cleanupPlayer(player) {
   if (!player) {
     return;
+  }
+
+  if (typeof player.__markDestroyed === "function") {
+    player.__markDestroyed();
   }
 
   player.pause();
@@ -100,7 +149,7 @@ async function renderDashboard() {
     nameEl.textContent = camera.name || camera.id;
     metaEl.textContent = `${camera.ip} - ${camera.state}`;
 
-    const streamUrl = `/cameras/${encodeURIComponent(camera.id)}/video.flv`;
+    const streamUrl = `/cameras/${encodeURIComponent(camera.id)}/stream.flv`;
     const absoluteStreamUrl = buildAbsoluteStreamUrl(camera.id, "video");
     const pageUrl = `/cameras/${encodeURIComponent(camera.id)}/stream`;
 
@@ -165,7 +214,7 @@ async function renderSingleCamera() {
 
   const player = createPlayer(
     videoEl,
-    `/cameras/${encodeURIComponent(cameraId)}/video.flv`,
+    `/cameras/${encodeURIComponent(cameraId)}/stream.flv`,
   );
   window.addEventListener("beforeunload", () => {
     cleanupPlayer(player);
