@@ -1,0 +1,163 @@
+:root {
+  --bg: #0a0f14;
+  --card: #11202e;
+  --text: #e6f1ff;
+  --muted: #9fbbd1;
+  --accent: #52d7a6;
+  --stroke: #29465f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 20% 10%, #163046 0%, var(--bg) 55%),
+    linear-gradient(160deg, #09131c 0%, #0a0f14 100%);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.topbar {
+  padding: 20px;
+  border-bottom: 1px solid var(--stroke);
+}
+
+.topbar h1 {
+  margin: 0;
+  letter-spacing: 0.06em;
+}
+
+.topbar p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+main {
+  padding: 20px;
+}
+
+.vlc-help {
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: rgba(14, 26, 38, 0.9);
+}
+
+.vlc-help h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.vlc-help p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.camera-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(19, 37, 54, 0.95),
+    rgba(10, 16, 23, 0.95)
+  );
+}
+
+.camera-name {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.camera-meta {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.camera-video,
+#single-camera-video {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--stroke);
+  background: #000;
+  min-height: 220px;
+}
+
+.camera-link,
+.back-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.stream-info {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px dashed var(--stroke);
+  border-radius: 8px;
+  background: rgba(7, 13, 19, 0.7);
+}
+
+.stream-url {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  word-break: break-all;
+}
+
+.copy-url-button {
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copy-url-button:hover {
+  background: rgba(82, 215, 166, 0.12);
+}
+
+.single-camera-wrapper {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+#single-camera-meta {
+  color: var(--muted);
+}
+
+.stream-info-single {
+  margin-top: 12px;
+}
+
+.stream-info-single h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+@media (max-width: 700px) {
+  .camera-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .camera-video,
+  #single-camera-video {
+    min-height: 180px;
+  }
+}

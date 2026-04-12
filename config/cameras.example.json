@@ -1,0 +1,24 @@
+{
+  "httpPort": 4000,
+  "inactivityTimeoutMs": 45000,
+  "cameras": [
+    {
+      "id": "cam-1",
+      "name": "Entrada",
+      "ip": "192.168.1.20",
+      "port": 8800,
+      "username": "admin",
+      "password": "admin",
+      "enabled": true
+    },
+    {
+      "id": "cam-2",
+      "name": "Garagem",
+      "ip": "192.168.1.21",
+      "port": 8800,
+      "username": "admin",
+      "password": "admin",
+      "enabled": true
+    }
+  ]
+}

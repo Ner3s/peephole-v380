@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peephole V380 Dashboard</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/flv.js@1.6.2/dist/flv.min.js"></script>
+  </head>
+  <body data-page="dashboard">
+    <header class="topbar">
+      <h1>Peephole V380</h1>
+      <p>All configured cameras</p>
+    </header>
+
+    <main>
+      <section class="vlc-help">
+        <h2>Use in VLC</h2>
+        <p>
+          Open VLC -> Media -> Open Network Stream and use one of the camera
+          URLs below.
+        </p>
+      </section>
+      <section id="camera-grid" class="camera-grid"></section>
+    </main>
+
+    <template id="camera-card-template">
+      <article class="card">
+        <h2 class="camera-name"></h2>
+        <p class="camera-meta"></p>
+        <video class="camera-video" muted autoplay playsinline controls></video>
+        <div class="stream-info">
+          <p class="stream-url"></p>
+          <button class="copy-url-button" type="button">Copy VLC URL</button>
+        </div>
+        <a class="camera-link">Open camera page</a>
+      </article>
+    </template>
+
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>
