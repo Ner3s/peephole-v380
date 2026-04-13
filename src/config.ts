@@ -70,12 +70,18 @@ function assertCamera(camera: CameraConfig, index: number): void {
 
   if (
     camera.targetFps !== undefined &&
-    (!Number.isInteger(camera.targetFps) || camera.targetFps < 5 || camera.targetFps > 30)
+    (!Number.isInteger(camera.targetFps) ||
+      camera.targetFps < 5 ||
+      camera.targetFps > 30)
   ) {
     throw new Error(`Camera ${camera.id} has invalid targetFps`);
   }
 
-  if (camera.resolution !== undefined && camera.resolution !== 0 && camera.resolution !== 1) {
+  if (
+    camera.resolution !== undefined &&
+    camera.resolution !== 0 &&
+    camera.resolution !== 1
+  ) {
     throw new Error(`Camera ${camera.id} has invalid resolution`);
   }
 

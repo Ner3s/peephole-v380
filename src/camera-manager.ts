@@ -46,7 +46,10 @@ export class CameraManager {
     }
 
     this.configs.set(camera.id, camera);
-    this.sessions.set(camera.id, new CameraSession(camera, this.inactivityTimeoutMs));
+    this.sessions.set(
+      camera.id,
+      new CameraSession(camera, this.inactivityTimeoutMs),
+    );
     return camera;
   }
 

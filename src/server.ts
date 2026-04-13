@@ -45,7 +45,9 @@ export function createServer(manager: CameraManager, options: ServerOptions) {
 
   app.get("/api/cameras/config", (_req, res) => {
     res.json({
-      cameras: manager.listCameraConfigs().map((camera) => sanitizeCamera(camera)),
+      cameras: manager
+        .listCameraConfigs()
+        .map((camera) => sanitizeCamera(camera)),
     });
   });
 
@@ -63,7 +65,8 @@ export function createServer(manager: CameraManager, options: ServerOptions) {
       persistConfigFromManager();
       res.status(201).json(sanitizeCamera(created));
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to add camera";
+      const message =
+        err instanceof Error ? err.message : "Failed to add camera";
       res.status(400).json({ error: message });
     }
   });
@@ -93,7 +96,8 @@ export function createServer(manager: CameraManager, options: ServerOptions) {
       persistConfigFromManager();
       res.json(sanitizeCamera(updated));
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to update camera";
+      const message =
+        err instanceof Error ? err.message : "Failed to update camera";
       res.status(400).json({ error: message });
     }
   });
@@ -109,7 +113,8 @@ export function createServer(manager: CameraManager, options: ServerOptions) {
       persistConfigFromManager();
       res.status(204).send();
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to remove camera";
+      const message =
+        err instanceof Error ? err.message : "Failed to remove camera";
       res.status(400).json({ error: message });
     }
   });

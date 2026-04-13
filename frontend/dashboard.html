@@ -30,8 +30,18 @@
           <input id="camera-name" type="text" placeholder="name (optional)" />
           <input id="camera-ip" type="text" placeholder="ip" required />
           <input id="camera-port" type="number" placeholder="port (8800)" />
-          <input id="camera-username" type="text" placeholder="username" required />
-          <input id="camera-password" type="password" placeholder="password" required />
+          <input
+            id="camera-username"
+            type="text"
+            placeholder="username"
+            required
+          />
+          <input
+            id="camera-password"
+            type="password"
+            placeholder="password"
+            required
+          />
           <select id="camera-quality">
             <option value="low">quality: low</option>
             <option value="balanced" selected>quality: balanced</option>
@@ -41,7 +51,13 @@
             <option value="low">latency: low</option>
             <option value="balanced" selected>latency: balanced</option>
           </select>
-          <input id="camera-fps" type="number" min="5" max="30" placeholder="target fps (5-30)" />
+          <input
+            id="camera-fps"
+            type="number"
+            min="5"
+            max="30"
+            placeholder="target fps (5-30)"
+          />
           <select id="camera-resolution">
             <option value="0">resolution: low</option>
             <option value="1" selected>resolution: high</option>
@@ -93,15 +109,25 @@
             <option value="low">latency: low</option>
             <option value="balanced">latency: balanced</option>
           </select>
-          <input class="edit-fps" type="number" min="5" max="30" placeholder="fps" />
+          <input
+            class="edit-fps"
+            type="number"
+            min="5"
+            max="30"
+            placeholder="fps"
+          />
           <select class="edit-resolution">
             <option value="0">resolution: low</option>
             <option value="1">resolution: high</option>
           </select>
         </div>
         <div class="settings-item-actions">
-          <button class="settings-action save-camera" type="button">Save</button>
-          <button class="settings-action danger remove-camera" type="button">Remove</button>
+          <button class="settings-action save-camera" type="button">
+            Save
+          </button>
+          <button class="settings-action danger remove-camera" type="button">
+            Remove
+          </button>
         </div>
       </article>
     </template>

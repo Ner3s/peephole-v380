@@ -298,7 +298,8 @@ async function renderSettingsList() {
         });
         await refreshDashboardAndSettings();
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Failed to save camera";
+        const message =
+          err instanceof Error ? err.message : "Failed to save camera";
         window.alert(message);
       }
     });
@@ -313,7 +314,8 @@ async function renderSettingsList() {
         await deleteCamera(camera.id);
         await refreshDashboardAndSettings();
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Failed to remove camera";
+        const message =
+          err instanceof Error ? err.message : "Failed to remove camera";
         window.alert(message);
       }
     });
@@ -354,12 +356,14 @@ function setupDashboardControls() {
         qualityProfile: document.getElementById("camera-quality").value,
         latencyProfile: document.getElementById("camera-latency").value,
         targetFps: Number(document.getElementById("camera-fps").value) || 20,
-        resolution: Number(document.getElementById("camera-resolution").value) || 1,
+        resolution:
+          Number(document.getElementById("camera-resolution").value) || 1,
       });
       addForm.reset();
       await refreshDashboardAndSettings();
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to add camera";
+      const message =
+        err instanceof Error ? err.message : "Failed to add camera";
       window.alert(message);
     }
   });
