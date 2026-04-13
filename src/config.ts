@@ -1,5 +1,8 @@
 import * as fs from "fs";
 
+export type QualityProfile = "low" | "balanced" | "high";
+export type LatencyProfile = "low" | "balanced";
+
 export interface CameraConfig {
   id: string;
   name?: string;
@@ -8,9 +11,13 @@ export interface CameraConfig {
   username: string;
   password: string;
   enabled?: boolean;
+  qualityProfile?: QualityProfile;
+  latencyProfile?: LatencyProfile;
+  targetFps?: number;
+  resolution?: 0 | 1;
 }
 
-interface CamerasFile {
+export interface CamerasFile {
   httpPort?: number;
   inactivityTimeoutMs?: number;
   cameras: CameraConfig[];
@@ -60,6 +67,64 @@ function assertCamera(camera: CameraConfig, index: number): void {
   ) {
     throw new Error(`Camera ${camera.id} has invalid port`);
   }
+
+  if (
+    camera.targetFps !== undefined &&
+    (!Number.isInteger(camera.targetFps) || camera.targetFps < 5 || camera.targetFps > 30)
+  ) {
+    throw new Error(`Camera ${camera.id} has invalid targetFps`);
+  }
+
+  if (camera.resolution !== undefined && camera.resolution !== 0 && camera.resolution !== 1) {
+    throw new Error(`Camera ${camera.id} has invalid resolution`);
+  }
+
+  if (
+    camera.qualityProfile !== undefined &&
+    camera.qualityProfile !== "low" &&
+    camera.qualityProfile !== "balanced" &&
+    camera.qualityProfile !== "high"
+  ) {
+    throw new Error(`Camera ${camera.id} has invalid qualityProfile`);
+  }
+
+  if (
+    camera.latencyProfile !== undefined &&
+    camera.latencyProfile !== "low" &&
+    camera.latencyProfile !== "balanced"
+  ) {
+    throw new Error(`Camera ${camera.id} has invalid latencyProfile`);
+  }
+}
+
+export function normalizeCameraConfig(camera: CameraConfig): CameraConfig {
+  return {
+    ...camera,
+    port: camera.port ?? 8800,
+    enabled: camera.enabled !== false,
+    qualityProfile: camera.qualityProfile ?? "balanced",
+    latencyProfile: camera.latencyProfile ?? "balanced",
+    targetFps: camera.targetFps ?? 20,
+    resolution: camera.resolution ?? 1,
+  };
+}
+
+export function readCamerasFile(configPath: string): CamerasFile {
+  if (!fs.existsSync(configPath)) {
+    throw new Error(`Config file not found at ${configPath}`);
+  }
+
+  const raw = fs.readFileSync(configPath, "utf-8");
+  return JSON.parse(raw) as CamerasFile;
+}
+
+export function writeCamerasFile(configPath: string, data: CamerasFile): void {
+  fs.writeFileSync(configPath, JSON.stringify(data, null, 2), "utf-8");
+}
+
+export function sanitizeCamera(camera: CameraConfig) {
+  const { password, ...safe } = camera;
+  return safe;
 }
 
 export function loadRuntimeConfig(
@@ -71,20 +136,19 @@ export function loadRuntimeConfig(
     throw new Error(`Config file not found at ${configPath}`);
   }
 
-  const raw = fs.readFileSync(configPath, "utf-8");
-  const parsed = JSON.parse(raw) as CamerasFile;
+  const parsed = readCamerasFile(configPath);
 
-  if (!Array.isArray(parsed.cameras) || parsed.cameras.length === 0) {
-    throw new Error("Config must contain a non-empty cameras array");
+  if (!Array.isArray(parsed.cameras)) {
+    throw new Error("Config must contain a cameras array");
   }
 
-  const enabledCameras = parsed.cameras.filter((camera, index) => {
+  const normalized = parsed.cameras.map((camera, index) => {
     assertCamera(camera, index);
-    return camera.enabled !== false;
+    return normalizeCameraConfig(camera);
   });
 
   const ids = new Set<string>();
-  for (const camera of enabledCameras) {
+  for (const camera of normalized) {
     if (ids.has(camera.id)) {
       throw new Error(`Duplicate camera id found: ${camera.id}`);
     }
@@ -98,9 +162,6 @@ export function loadRuntimeConfig(
       envInactivityTimeoutMs ?? parsed.inactivityTimeoutMs,
       45000,
     ),
-    cameras: enabledCameras.map((camera) => ({
-      ...camera,
-      port: camera.port ?? 8800,
-    })),
+    cameras: normalized.filter((camera) => camera.enabled !== false),
   };
 }

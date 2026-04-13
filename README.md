@@ -11,6 +11,8 @@ Lightweight multi-camera V380 streaming app using Node.js + Express.
 - Browser FLV endpoint by camera id at `/cameras/:id/stream.flv`.
 - VLC/external FLV endpoint by camera id at `/cameras/:id/video.flv`.
 - On-demand camera connection with idle auto-disconnect.
+- Camera settings panel in dashboard for add/update/remove.
+- Quality and latency profiles per camera.
 - Frontend separated in `frontend/` and served by backend.
 - Docker-ready.
 
@@ -30,11 +32,22 @@ Edit `config/cameras.json`:
       "port": 8800,
       "username": "admin",
       "password": "admin",
-      "enabled": true
+      "enabled": true,
+      "qualityProfile": "balanced",
+      "latencyProfile": "balanced",
+      "targetFps": 20,
+      "resolution": 1
     }
   ]
 }
 ```
+
+Quality and latency fields:
+
+- `qualityProfile`: `low`, `balanced`, `high`
+- `latencyProfile`: `low`, `balanced`
+- `targetFps`: integer from 5 to 30
+- `resolution`: `0` (low) or `1` (high)
 
 ## Run locally
 
@@ -46,6 +59,12 @@ npm run dev
 Open:
 
 - `http://localhost:4000/`
+
+In dashboard, click `Manage Cameras` to:
+
+- Add a new camera
+- Edit camera fields and tuning
+- Remove a camera
 
 Browser pages (`/` and `/cameras/:id/stream`) use:
 
@@ -93,3 +112,7 @@ Environment variables:
 - `PORT` (default `4000`)
 - `CAMERAS_CONFIG_PATH` (default `config/cameras.json`)
 - `CAMERA_IDLE_TIMEOUT_MS` (default `45000`)
+
+## Frontend Stack Decision
+
+React migration is deferred for now. The current vanilla frontend was kept to minimize bundle size and runtime overhead while delivering camera management features.

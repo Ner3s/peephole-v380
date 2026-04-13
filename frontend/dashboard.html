@@ -11,9 +11,47 @@
     <header class="topbar">
       <h1>Peephole V380</h1>
       <p>All configured cameras</p>
+      <button id="open-settings" class="settings-toggle" type="button">
+        Manage Cameras
+      </button>
     </header>
 
     <main>
+      <section id="settings-panel" class="settings-panel hidden">
+        <div class="settings-panel-head">
+          <h2>Camera Settings</h2>
+          <button id="close-settings" class="settings-toggle" type="button">
+            Close
+          </button>
+        </div>
+
+        <form id="add-camera-form" class="add-camera-form">
+          <input id="camera-id" type="text" placeholder="id" required />
+          <input id="camera-name" type="text" placeholder="name (optional)" />
+          <input id="camera-ip" type="text" placeholder="ip" required />
+          <input id="camera-port" type="number" placeholder="port (8800)" />
+          <input id="camera-username" type="text" placeholder="username" required />
+          <input id="camera-password" type="password" placeholder="password" required />
+          <select id="camera-quality">
+            <option value="low">quality: low</option>
+            <option value="balanced" selected>quality: balanced</option>
+            <option value="high">quality: high</option>
+          </select>
+          <select id="camera-latency">
+            <option value="low">latency: low</option>
+            <option value="balanced" selected>latency: balanced</option>
+          </select>
+          <input id="camera-fps" type="number" min="5" max="30" placeholder="target fps (5-30)" />
+          <select id="camera-resolution">
+            <option value="0">resolution: low</option>
+            <option value="1" selected>resolution: high</option>
+          </select>
+          <button type="submit" class="settings-action">Add Camera</button>
+        </form>
+
+        <div id="settings-list" class="settings-list"></div>
+      </section>
+
       <section class="vlc-help">
         <h2>Use in VLC</h2>
         <p>
@@ -34,6 +72,37 @@
           <button class="copy-url-button" type="button">Copy VLC URL</button>
         </div>
         <a class="camera-link">Open camera page</a>
+      </article>
+    </template>
+
+    <template id="settings-item-template">
+      <article class="settings-item">
+        <h3 class="settings-item-title"></h3>
+        <div class="settings-item-grid">
+          <input class="edit-name" type="text" placeholder="name" />
+          <input class="edit-ip" type="text" placeholder="ip" />
+          <input class="edit-port" type="number" placeholder="port" />
+          <input class="edit-username" type="text" placeholder="username" />
+          <input class="edit-password" type="password" placeholder="password" />
+          <select class="edit-quality">
+            <option value="low">quality: low</option>
+            <option value="balanced">quality: balanced</option>
+            <option value="high">quality: high</option>
+          </select>
+          <select class="edit-latency">
+            <option value="low">latency: low</option>
+            <option value="balanced">latency: balanced</option>
+          </select>
+          <input class="edit-fps" type="number" min="5" max="30" placeholder="fps" />
+          <select class="edit-resolution">
+            <option value="0">resolution: low</option>
+            <option value="1">resolution: high</option>
+          </select>
+        </div>
+        <div class="settings-item-actions">
+          <button class="settings-action save-camera" type="button">Save</button>
+          <button class="settings-action danger remove-camera" type="button">Remove</button>
+        </div>
       </article>
     </template>
 

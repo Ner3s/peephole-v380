@@ -18,6 +18,7 @@ function bootstrap() {
   const app = createServer(manager, {
     appPort: runtimeConfig.httpPort,
     frontendDir: path.resolve(process.cwd(), "frontend"),
+    configPath,
   });
 
   app.listen(runtimeConfig.httpPort, () => {

@@ -17,6 +17,7 @@ Build a lightweight Node.js application (Express) based on the ideas from `v380-
 - Route: `/`
 - Must show all configured cameras.
 - Must provide quick stream preview and a link/button to the dedicated camera page.
+- Must include a settings panel to add, edit, and remove cameras.
 
 ### 3. Per-camera stream page
 
@@ -48,6 +49,10 @@ Build a lightweight Node.js application (Express) based on the ideas from `v380-
   - `username` (string, required)
   - `password` (string, required)
   - `enabled` (boolean, optional, default `true`)
+  - `qualityProfile` (string, optional: `low` | `balanced` | `high`, default `balanced`)
+  - `latencyProfile` (string, optional: `low` | `balanced`, default `balanced`)
+  - `targetFps` (number, optional, range `5-30`, default `20`)
+  - `resolution` (number, optional: `0` low, `1` high, default `1`)
 
 ### 7. On-demand connection strategy
 
@@ -66,6 +71,19 @@ Build a lightweight Node.js application (Express) based on the ideas from `v380-
 - Include Dockerfile and `.dockerignore`.
 - Build and run app in container with environment-driven HTTP port and config path.
 
+### 10. Camera management API
+
+- `GET /api/cameras/config` returns camera configuration list without passwords.
+- `POST /api/cameras` creates a new camera and persists config to `config/cameras.json`.
+- `PUT /api/cameras/:id` updates camera config and persists changes.
+- `DELETE /api/cameras/:id` removes camera config and disconnects active session.
+
+### 11. Frontend architecture decision
+
+- React migration is deferred for now to keep the app lightweight and avoid extra build/runtime overhead.
+- Current implementation remains vanilla HTML/CSS/JS.
+- React should be revisited when UI complexity grows significantly (multiple pages with shared complex state).
+
 ## Non-functional Requirements
 
 - Keep CPU and memory usage low where possible.
@@ -80,6 +98,10 @@ Build a lightweight Node.js application (Express) based on the ideas from `v380-
 - `GET /cameras/:id/video.flv` -> camera FLV video+audio stream for VLC/external clients
 - `GET /cameras/:id/stream.flv` -> camera FLV video-only stream for browser frontend playback
 - `GET /health` -> health check JSON
+- `GET /api/cameras/config` -> camera configs without password
+- `POST /api/cameras` -> add camera
+- `PUT /api/cameras/:id` -> update camera
+- `DELETE /api/cameras/:id` -> remove camera
 
 ## Runtime Configuration
 
@@ -97,3 +119,5 @@ Environment variables:
 4. App builds with TypeScript and starts with Node.
 5. App can run in Docker and serve routes correctly.
 6. Browser playback in `/` and `/cameras/<id>/stream` remains live (non-static) using `/cameras/<id>/stream.flv`.
+7. Dashboard settings panel can add and remove cameras.
+8. Camera quality and latency profile can be configured and persisted.

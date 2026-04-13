@@ -71,6 +71,10 @@ export class CameraSession {
     return this.fps;
   }
 
+  getConfig(): CameraConfig {
+    return this.camera;
+  }
+
   getPublicState() {
     return {
       id: this.camera.id,
@@ -289,10 +293,10 @@ export class CameraSession {
           command: 301,
           deviceId: Buffer.from(this.camera.id),
           unknown1: 0,
-          maybeFps: 20,
+          maybeFps: this.camera.targetFps ?? 20,
           authTicket,
           unknown4: 4096 + 1,
-          resolution: 1,
+          resolution: this.camera.resolution ?? 1,
         });
 
         socketStream.write(buff);

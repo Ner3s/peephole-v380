@@ -1,3 +1,5 @@
+const dashboardPlayers = [];
+
 async function fetchCameras() {
   const response = await fetch("/cameras");
   if (!response.ok) {
@@ -6,6 +8,57 @@ async function fetchCameras() {
 
   const data = await response.json();
   return data.cameras || [];
+}
+
+async function fetchCameraConfigs() {
+  const response = await fetch("/api/cameras/config");
+  if (!response.ok) {
+    throw new Error("Unable to load camera configs");
+  }
+
+  const data = await response.json();
+  return data.cameras || [];
+}
+
+async function addCamera(payload) {
+  const response = await fetch("/api/cameras", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error(err.error || "Failed to add camera");
+  }
+}
+
+async function updateCamera(id, payload) {
+  const response = await fetch(`/api/cameras/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error(err.error || "Failed to update camera");
+  }
+}
+
+async function deleteCamera(id) {
+  const response = await fetch(`/api/cameras/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error(err.error || "Failed to remove camera");
+  }
 }
 
 function buildAbsoluteStreamUrl(cameraId, kind = "video") {
@@ -115,6 +168,13 @@ function cleanupPlayer(player) {
   player.destroy();
 }
 
+function clearDashboardPlayers() {
+  while (dashboardPlayers.length) {
+    const player = dashboardPlayers.pop();
+    cleanupPlayer(player);
+  }
+}
+
 async function renderDashboard() {
   const container = document.getElementById("camera-grid");
   const template = document.getElementById("camera-card-template");
@@ -123,8 +183,10 @@ async function renderDashboard() {
     return;
   }
 
+  clearDashboardPlayers();
+  container.innerHTML = "";
+
   const cameras = await fetchCameras();
-  const players = [];
 
   for (const camera of cameras) {
     const clone = template.content.cloneNode(true);
@@ -160,15 +222,150 @@ async function renderDashboard() {
 
     linkEl.href = pageUrl;
     const player = createPlayer(videoEl, streamUrl);
-    players.push(player);
+    if (player) {
+      dashboardPlayers.push(player);
+    }
 
     container.appendChild(clone);
   }
+}
+
+async function renderSettingsList() {
+  const list = document.getElementById("settings-list");
+  const template = document.getElementById("settings-item-template");
+
+  if (!list || !template) {
+    return;
+  }
+
+  list.innerHTML = "";
+  const cameras = await fetchCameraConfigs();
+
+  for (const camera of cameras) {
+    const clone = template.content.cloneNode(true);
+    const titleEl = clone.querySelector(".settings-item-title");
+    const nameEl = clone.querySelector(".edit-name");
+    const ipEl = clone.querySelector(".edit-ip");
+    const portEl = clone.querySelector(".edit-port");
+    const userEl = clone.querySelector(".edit-username");
+    const passEl = clone.querySelector(".edit-password");
+    const qualityEl = clone.querySelector(".edit-quality");
+    const latencyEl = clone.querySelector(".edit-latency");
+    const fpsEl = clone.querySelector(".edit-fps");
+    const resolutionEl = clone.querySelector(".edit-resolution");
+    const saveBtn = clone.querySelector(".save-camera");
+    const removeBtn = clone.querySelector(".remove-camera");
+
+    if (
+      !titleEl ||
+      !nameEl ||
+      !ipEl ||
+      !portEl ||
+      !userEl ||
+      !passEl ||
+      !qualityEl ||
+      !latencyEl ||
+      !fpsEl ||
+      !resolutionEl ||
+      !saveBtn ||
+      !removeBtn
+    ) {
+      continue;
+    }
+
+    titleEl.textContent = camera.id;
+    nameEl.value = camera.name || "";
+    ipEl.value = camera.ip || "";
+    portEl.value = camera.port || 8800;
+    userEl.value = camera.username || "";
+    qualityEl.value = camera.qualityProfile || "balanced";
+    latencyEl.value = camera.latencyProfile || "balanced";
+    fpsEl.value = camera.targetFps || 20;
+    resolutionEl.value = String(camera.resolution ?? 1);
+
+    saveBtn.addEventListener("click", async () => {
+      try {
+        await updateCamera(camera.id, {
+          name: nameEl.value || undefined,
+          ip: ipEl.value,
+          port: Number(portEl.value) || 8800,
+          username: userEl.value,
+          password: passEl.value || undefined,
+          qualityProfile: qualityEl.value,
+          latencyProfile: latencyEl.value,
+          targetFps: Number(fpsEl.value) || 20,
+          resolution: Number(resolutionEl.value) || 1,
+        });
+        await refreshDashboardAndSettings();
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Failed to save camera";
+        window.alert(message);
+      }
+    });
+
+    removeBtn.addEventListener("click", async () => {
+      const shouldRemove = window.confirm(`Remove camera ${camera.id}?`);
+      if (!shouldRemove) {
+        return;
+      }
+
+      try {
+        await deleteCamera(camera.id);
+        await refreshDashboardAndSettings();
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Failed to remove camera";
+        window.alert(message);
+      }
+    });
+
+    list.appendChild(clone);
+  }
+}
+
+async function refreshDashboardAndSettings() {
+  await renderDashboard();
+  await renderSettingsList();
+}
+
+function setupDashboardControls() {
+  const openBtn = document.getElementById("open-settings");
+  const closeBtn = document.getElementById("close-settings");
+  const panel = document.getElementById("settings-panel");
+  const addForm = document.getElementById("add-camera-form");
+
+  openBtn?.addEventListener("click", () => {
+    panel?.classList.remove("hidden");
+  });
+
+  closeBtn?.addEventListener("click", () => {
+    panel?.classList.add("hidden");
+  });
+
+  addForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      await addCamera({
+        id: document.getElementById("camera-id").value,
+        name: document.getElementById("camera-name").value || undefined,
+        ip: document.getElementById("camera-ip").value,
+        port: Number(document.getElementById("camera-port").value) || 8800,
+        username: document.getElementById("camera-username").value,
+        password: document.getElementById("camera-password").value,
+        qualityProfile: document.getElementById("camera-quality").value,
+        latencyProfile: document.getElementById("camera-latency").value,
+        targetFps: Number(document.getElementById("camera-fps").value) || 20,
+        resolution: Number(document.getElementById("camera-resolution").value) || 1,
+      });
+      addForm.reset();
+      await refreshDashboardAndSettings();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to add camera";
+      window.alert(message);
+    }
+  });
 
   window.addEventListener("beforeunload", () => {
-    for (const player of players) {
-      cleanupPlayer(player);
-    }
+    clearDashboardPlayers();
   });
 }
 
@@ -226,7 +423,8 @@ async function renderSingleCamera() {
 
   try {
     if (page === "dashboard") {
-      await renderDashboard();
+      setupDashboardControls();
+      await refreshDashboardAndSettings();
       return;
     }
 

@@ -24,6 +24,7 @@ body {
 .topbar {
   padding: 20px;
   border-bottom: 1px solid var(--stroke);
+  position: relative;
 }
 
 .topbar h1 {
@@ -62,6 +63,97 @@ main {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 16px;
+}
+
+.settings-toggle {
+  border: 1px solid var(--accent);
+  background: rgba(7, 13, 19, 0.7);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#open-settings {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+}
+
+.settings-panel {
+  margin-bottom: 16px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 14px;
+  background: rgba(14, 26, 38, 0.9);
+}
+
+.hidden {
+  display: none;
+}
+
+.settings-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.add-camera-form,
+.settings-item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.add-camera-form input,
+.add-camera-form select,
+.settings-item-grid input,
+.settings-item-grid select {
+  border-radius: 6px;
+  border: 1px solid var(--stroke);
+  padding: 8px 10px;
+  background: #09131c;
+  color: var(--text);
+}
+
+.settings-list {
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.settings-item {
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  padding: 12px;
+  background: rgba(8, 17, 26, 0.8);
+}
+
+.settings-item-title {
+  margin: 0;
+}
+
+.settings-item-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.settings-action {
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-action.danger {
+  border-color: #ff6e6e;
+  color: #ff9d9d;
 }
 
 .card {
